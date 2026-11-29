@@ -1,5 +1,6 @@
 import { useEffect, type RefObject } from 'react';
-import { useExperience, viewMotion } from '../core/experienceStore';
+import { planets } from '../config/planets';
+import { planetOrientation, useExperience, viewMotion, type SceneName } from '../core/experienceStore';
 
 export function wheelPixels(event: WheelEvent) {
   if (event.deltaMode === 1) return event.deltaY * 16;
@@ -9,10 +10,11 @@ export function wheelPixels(event: WheelEvent) {
 
 export function useSceneControls(ref: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
-    const surface = ref.current;
-    if (!surface) return;
+    const target = ref.current;
+    if (!target) return;
+    const surface = target;
     const touches = new Map<number, { x: number; y: number }>();
-    let rightPointer: number | null = null;
+    let mouseDrag: { id: number; scene: SceneName; planet: number; x: number; y: number } | null = null;
     let pinchDistance = 0;
     let reverse = 0;
     let lastWheel = 0;
@@ -37,32 +39,56 @@ export function useSceneControls(ref: RefObject<HTMLDivElement | null>) {
       const now = performance.now();
       if (now - lastWheel > 450) reverse = 0;
       lastWheel = now;
-      applyZoom(Math.max(-.48, Math.min(.48, wheelPixels(event) * .0016)));
+      const galaxy = useExperience.getState().scene === 'galaxy';
+      const limit = galaxy ? .24 : .48;
+      applyZoom(Math.max(-limit, Math.min(limit, wheelPixels(event) * (galaxy ? .001 : .0016))));
     }
 
-    function rotate(dx: number, dy: number) {
-      viewMotion.azimuth += dx * .005;
-      viewMotion.inclination = Math.max(-.31, Math.min(.43, viewMotion.inclination + dy * .003));
+    function orbitGalaxy(dx: number, dy: number) {
+      viewMotion.azimuth += dx * .0065;
+      viewMotion.inclination = Math.max(-.39, Math.min(.61, viewMotion.inclination + dy * .005));
       viewMotion.momentum = useExperience.getState().reduced ? 0 : Math.max(-1.5, Math.min(1.5, dx * .045));
     }
 
     function start(event: PointerEvent) {
-      const isTouch = event.pointerType !== 'mouse';
-      if (!isTouch && (event.button !== 2 || useExperience.getState().scene !== 'galaxy')) return;
-      if (isTouch) touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      else rightPointer = event.pointerId;
+      if (event.pointerType === 'mouse') {
+        const { scene, planet, destination, graphics } = useExperience.getState();
+        if (destination || graphics !== 'ready' || event.button !== (scene === 'galaxy' ? 2 : 0)) return;
+        event.preventDefault();
+        mouseDrag = { id: event.pointerId, scene, planet, x: event.clientX, y: event.clientY };
+        surface.dataset.dragging = 'true';
+      } else {
+        touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      }
       if (touches.size === 1) reverse = 0;
       pinchDistance = 0;
-      surface?.setPointerCapture(event.pointerId);
+      surface.setPointerCapture(event.pointerId);
     }
 
     function move(event: PointerEvent) {
       const state = useExperience.getState();
-      if (state.destination) return;
-      if (event.pointerId === rightPointer) {
-        if (state.scene === 'galaxy') rotate(event.movementX, event.movementY);
+      const drag = mouseDrag;
+      if (drag && event.pointerId === drag.id) {
+        const button = drag.scene === 'galaxy' ? 2 : 1;
+        if (state.destination || state.scene !== drag.scene || (drag.scene === 'solar' && state.planet !== drag.planet) || !(event.buttons & button)) {
+          end(event);
+          return;
+        }
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        if (drag.scene === 'galaxy') {
+          orbitGalaxy(dx, dy);
+        } else {
+          const planet = planets[drag.planet] ?? planets[0];
+          const orientation = planetOrientation(planet.id);
+          orientation.yaw += dx * .008;
+          orientation.pitch = Math.max(-1.35, Math.min(1.35, orientation.pitch + dy * .008));
+        }
         return;
       }
+      if (state.destination) return;
       const previous = touches.get(event.pointerId);
       if (!previous) return;
       const next = { x: event.clientX, y: event.clientY };
@@ -71,20 +97,23 @@ export function useSceneControls(ref: RefObject<HTMLDivElement | null>) {
         const [a, b] = touches.values();
         if (!a || !b) return;
         const distance = Math.hypot(a.x - b.x, a.y - b.y);
-        if (pinchDistance) applyZoom((distance - pinchDistance) * .0055);
+        if (pinchDistance) applyZoom((distance - pinchDistance) * (state.scene === 'galaxy' ? .0044 : .0055));
         pinchDistance = distance;
       } else {
         const dx = next.x - previous.x;
         const dy = next.y - previous.y;
-        if (Math.abs(dy) > Math.abs(dx) * .75) applyZoom(-dy * .0034);
-        if (state.scene === 'galaxy') rotate(dx, 0);
+        if (Math.abs(dy) > Math.abs(dx) * .75) applyZoom(-dy * (state.scene === 'galaxy' ? .0028 : .0034));
+        if (state.scene === 'galaxy') orbitGalaxy(dx, 0);
       }
     }
 
     function end(event: PointerEvent) {
-      if (event.pointerId === rightPointer) rightPointer = null;
-      touches.delete(event.pointerId);
-      pinchDistance = 0;
+      if (event.pointerId === mouseDrag?.id) {
+        mouseDrag = null;
+        delete surface.dataset.dragging;
+        if (surface.hasPointerCapture(event.pointerId)) surface.releasePointerCapture(event.pointerId);
+      }
+      if (touches.delete(event.pointerId)) pinchDistance = 0;
     }
 
     function contextMenu(event: MouseEvent) {

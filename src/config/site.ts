@@ -9,9 +9,9 @@ export const site = {
 
 export const galaxyCamera = {
   fieldOfView: 42,
-  entrance: 0.96,
+  entrance: 1,
   distance: 19.4,
-  closeDistance: 6.1,
+  closeDistance: 4.9,
   inclination: 0.51,
   roll: -0.20,
 };

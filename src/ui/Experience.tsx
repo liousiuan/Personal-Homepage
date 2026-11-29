@@ -98,11 +98,14 @@ export default function Experience({ sections }: { sections: SectionPreview[] })
       <footer className="experience-footer">
         <div className="input-hints">
           {solar ? (
-            <button className="footer-button" type="button" onClick={() => navigate('galaxy')}><Icon name="orbit" size={19} /> Back to galaxy</button>
+            <>
+              <button className="footer-button" type="button" onClick={() => navigate('galaxy')}><Icon name="orbit" size={19} /> Back to galaxy</button>
+              {!fallback && <span className="pointer-hint">Left-drag to rotate planet</span>}
+            </>
           ) : (
             <>
               <span className="pointer-hint"><Icon name="scroll" size={19} /> Scroll to zoom</span>
-              {!fallback && <span className="pointer-hint"><Icon name="drag" size={19} /> Right-drag to rotate</span>}
+              {!fallback && <span className="pointer-hint"><Icon name="drag" size={19} /> Right-drag to orbit</span>}
               <span className="touch-hint"><Icon name="touch" size={19} /> Pinch or swipe to zoom</span>
             </>
           )}

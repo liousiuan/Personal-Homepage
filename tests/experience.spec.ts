@@ -27,7 +27,7 @@ async function planetSurfaceContrast(page: Page) {
   }, screenshot);
 }
 
-test('galaxy renders and right-drag, wheel entry, and reverse zoom work', async ({ page }, testInfo) => {
+test('galaxy stays open until the zoom limit and supports reverse zoom', async ({ page }, testInfo) => {
   const errors = captureGraphicsErrors(page);
   await page.goto('/');
   const experience = page.locator('main');
@@ -40,18 +40,19 @@ test('galaxy renders and right-drag, wheel entry, and reverse zoom work', async 
   }
   const zoom = page.getByRole('slider', { name: 'Zoom' });
   await expect(zoom).toHaveValue('0');
-  const canceled = await page.getByTestId('scene-input').evaluate((element) =>
-    !element.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })),
-  );
-  expect(canceled).toBe(true);
   await page.mouse.move(1080, 400);
-  await page.mouse.down({ button: 'right' });
-  await page.mouse.move(1180, 433, { steps: 6 });
-  await page.mouse.up({ button: 'right' });
   await page.mouse.wheel(0, 140);
-  await expect(zoom).toHaveValue('22');
+  await expect(zoom).toHaveValue('14');
   await page.mouse.wheel(0, 520);
   await page.mouse.wheel(0, 440);
+  await expect(zoom).toHaveValue('62');
+  await expect(experience).not.toHaveAttribute('data-transition');
+  await page.mouse.wheel(0, 200);
+  await page.mouse.wheel(0, 170);
+  await expect(zoom).toHaveValue('99');
+  await expect(experience).toHaveAttribute('data-scene', 'galaxy');
+  await expect(experience).not.toHaveAttribute('data-transition');
+  await page.mouse.wheel(0, 20);
   await expect(experience).toHaveAttribute('data-transition', 'solar');
   await expect(experience).toHaveAttribute('data-scene', 'solar');
   await expect(experience).not.toHaveAttribute('data-transition');
@@ -60,6 +61,68 @@ test('galaxy renders and right-drag, wheel entry, and reverse zoom work', async 
   await expect(experience).toHaveAttribute('data-scene', 'galaxy');
   await expect(experience).not.toHaveAttribute('data-transition');
   await expect(zoom).toHaveValue('46');
+  expect(errors).toEqual([]);
+});
+
+async function renderedDifference(page: Page, before: Buffer, after: Buffer) {
+  return page.evaluate(async (frames) => {
+    const width = 160;
+    const height = 100;
+    const context = new OffscreenCanvas(width, height).getContext('2d');
+    if (!context) return 0;
+    const samples = await Promise.all(frames.map(async (frame) => {
+      const png = new Blob([Uint8Array.from(atob(frame), (byte) => byte.charCodeAt(0))], { type: 'image/png' });
+      const image = await createImageBitmap(png);
+      context.drawImage(image, 0, 0, width, height);
+      return context.getImageData(0, 0, width, height).data;
+    }));
+    const [first, second] = samples;
+    if (!first || !second) return 0;
+    let difference = 0;
+    for (let i = 0; i < first.length; i++) {
+      if (i % 4 !== 3) difference += Math.abs((first[i] ?? 0) - (second[i] ?? 0));
+    }
+    return difference / (width * height * 3);
+  }, [before.toString('base64'), after.toString('base64')]);
+}
+
+test('mouse drag changes the rendered galaxy viewpoint and rotates the selected planet', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = captureGraphicsErrors(page);
+  await page.goto('/');
+  const experience = page.locator('main');
+  const surface = page.getByTestId('scene-input');
+  await expect(experience).toHaveAttribute('data-graphics', 'ready');
+  const canceled = await surface.evaluate((element) =>
+    !element.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })),
+  );
+  expect(canceled).toBe(true);
+
+  const galaxyClip = { x: 670, y: 213, width: 620, height: 440 };
+  const galaxyBefore = await page.screenshot({ clip: galaxyClip });
+  await page.mouse.move(1080, 410);
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.move(920, 510, { steps: 6 });
+  await expect(surface).toHaveAttribute('data-dragging', 'true');
+  const galaxyAfter = await page.screenshot({ clip: galaxyClip });
+  expect(await renderedDifference(page, galaxyBefore, galaxyAfter)).toBeGreaterThan(3);
+  await page.mouse.up({ button: 'right' });
+  await expect(surface).not.toHaveAttribute('data-dragging');
+
+  await page.goto('/?planet=earth');
+  await expect(experience).toHaveAttribute('data-graphics', 'ready');
+  await expect.poll(() => planetSurfaceContrast(page)).toBeGreaterThan(60);
+  const planetClip = { x: 555, y: 255, width: 330, height: 310 };
+  const planetBefore = await page.screenshot({ clip: planetClip });
+  await page.mouse.move(722, 395);
+  await page.mouse.down();
+  await page.mouse.move(932, 488, { steps: 7 });
+  await expect(surface).toHaveAttribute('data-dragging', 'true');
+  await page.mouse.up();
+  await expect(surface).not.toHaveAttribute('data-dragging');
+  const planetAfter = await page.screenshot({ clip: planetClip });
+  expect(await renderedDifference(page, planetBefore, planetAfter)).toBeGreaterThan(8);
+  await expect(page.getByRole('button', { name: 'Earth · Blog' })).toHaveAttribute('aria-pressed', 'true');
   expect(errors).toEqual([]);
 });
 

@@ -34,6 +34,8 @@
 }
 .scene--solar .space-shading { background: linear-gradient(180deg, rgb(5 7 14 / .76), transparent 22%, transparent 74%, rgb(5 7 14 /.82)); }
 .scene-input { z-index: 3; touch-action: none; }
+[data-scene='solar'][data-graphics='ready']:not([data-transition]) .scene-input:not([data-dragging]) { cursor: grab; }
+.scene-input[data-dragging] { cursor: grabbing; }
 .experience-header {
   position: absolute; z-index: 6; top: 0; left: var(--edge); right: var(--edge); height: var(--header);
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { galaxyCamera } from '../config/site';
-import { planets } from '../config/planets';
+import { planets, type Planet } from '../config/planets';
 
 export type SceneName = 'galaxy' | 'solar';
 export type GraphicsStatus = 'checking' | 'loading' | 'ready' | 'fallback';
@@ -37,7 +37,7 @@ export const useExperience = create<ExperienceState>((set, get) => ({
     if (get().scene !== 'galaxy' || get().destination) return;
     const zoom = Math.max(0, Math.min(1, value));
     set({ zoom });
-    if (zoom >= galaxyCamera.entrance) get().navigate('solar');
+    if (zoom >= galaxyCamera.entrance - Number.EPSILON) get().navigate('solar');
   },
   setPlanet: (planet) => set({ planet: Math.max(0, Math.min(planets.length - 1, Math.round(planet))) }),
   setPanelOpen: (panelOpen) => set({ panelOpen }),
@@ -55,3 +55,14 @@ export const useExperience = create<ExperienceState>((set, get) => ({
 }));
 
 export const viewMotion = { azimuth: 0, inclination: 0, momentum: 0, flight: 0, streaks: 0 };
+
+const planetOrientations = new Map<Planet['id'], { yaw: number; pitch: number }>();
+
+export function planetOrientation(id: Planet['id']) {
+  let orientation = planetOrientations.get(id);
+  if (!orientation) {
+    orientation = { yaw: 0, pitch: 0 };
+    planetOrientations.set(id, orientation);
+  }
+  return orientation;
+}

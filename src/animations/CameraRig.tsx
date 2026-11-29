@@ -53,8 +53,8 @@ export default function CameraRig() {
     }
     const zoom = useExperience.getState().zoom;
     state.zoom = reduced ? zoom : MathUtils.damp(state.zoom, zoom, 6.2, step);
-    state.yaw = reduced ? viewMotion.azimuth : MathUtils.damp(state.yaw, viewMotion.azimuth, 7.5, step);
-    state.pitch = reduced ? viewMotion.inclination : MathUtils.damp(state.pitch, viewMotion.inclination, 7.0, step);
+    state.yaw = reduced ? viewMotion.azimuth : MathUtils.damp(state.yaw, viewMotion.azimuth, 15, step);
+    state.pitch = reduced ? viewMotion.inclination : MathUtils.damp(state.pitch, viewMotion.inclination, 15, step);
     const wide = mobile ? Math.max(19.5, 14.7 * size.height / Math.max(1, size.width)) : galaxyCamera.distance;
     const distance = MathUtils.lerp(wide, galaxyCamera.closeDistance, state.zoom) * (1 - flight * .86);
     const angle = galaxyCamera.inclination + state.pitch;

@@ -3,13 +3,14 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, BackSide, Color, DoubleSide, MathUtils, type Group, type ShaderMaterial, type Texture } from 'three';
 import type { Planet } from '../../config/planets';
-import { useExperience } from '../../core/experienceStore';
+import { planetOrientation, useExperience } from '../../core/experienceStore';
 import { getPlanetTexture } from '../../core/planetTextures';
 import { atmosphereFragment, planetFragment, sphereVertex } from '../../shaders/planet';
 import { coronaFragment, coronaVertex, sunFragment } from '../../shaders/sun';
 import { ringsFragment, ringsVertex } from '../../shaders/rings';
 
 export default function PlanetBody({ planet, segments, onSurface }: { planet: Planet; segments: number; onSurface: (texture: Texture) => void }) {
+  const body = useRef<Group>(null);
   const sphere = useRef<Group>(null);
   const surface = useRef<ShaderMaterial>(null);
   const corona = useRef<ShaderMaterial>(null);
@@ -31,6 +32,7 @@ export default function PlanetBody({ planet, segments, onSurface }: { planet: Pl
   const air = useMemo(() => ({ uAir: { value: new Color(planet.air) }, uStrength: { value: planet.atmosphere } }), [planet]);
   const rings = useMemo(() => ({ uSize: { value: 1 } }), []);
   const coronaTime = useMemo(() => ({ uTime: { value: 0 } }), []);
+  const orientation = planetOrientation(planet.id);
 
   useEffect(() => {
     let active = true;
@@ -56,8 +58,14 @@ export default function PlanetBody({ planet, segments, onSurface }: { planet: Pl
   }, [planet.map, uniforms, earth, onSurface]);
 
   useFrame((_, rawDelta) => {
-    if (useExperience.getState().reduced) return;
+    const reduced = useExperience.getState().reduced;
     const delta = Math.min(rawDelta, .05);
+    const rotation = body.current?.rotation;
+    if (rotation) {
+      rotation.y = reduced ? orientation.yaw : MathUtils.damp(rotation.y, orientation.yaw, 18, delta);
+      rotation.x = reduced ? orientation.pitch : MathUtils.damp(rotation.x, orientation.pitch, 18, delta);
+    }
+    if (reduced) return;
     if (sphere.current) sphere.current.rotation.y += delta * planet.spin;
     const values = surface.current?.uniforms as typeof uniforms | undefined;
     const glow = corona.current?.uniforms as typeof coronaTime | undefined;
@@ -66,7 +74,7 @@ export default function PlanetBody({ planet, segments, onSurface }: { planet: Pl
   });
 
   return (
-    <group>
+    <group ref={body} rotation-order="YXZ">
       {sun && <Billboard renderOrder={-1}>
         <mesh renderOrder={-1}>
           <planeGeometry args={[radius * 3.74, radius * 3.74]} />
