@@ -1,0 +1,22 @@
+---
+title: Rendering the galaxy
+description: A look at how this site draws its spiral galaxy in real time.
+section: lab
+category: Graphics
+tags: [GLSL, Three.js]
+draft: false
+---
+
+The galaxy combines a rotating star field with a translucent disk of dust and gas. The positions are seeded so the distribution is reproducible, and the shader computes the brightness and size of each star on the GPU.
+
+The generator samples stars around a spiral with an angular offset that grows with radius:
+
+$$
+\theta(r)=\theta_0+kr
+$$
+
+Changing the radial coefficient winds the arms more tightly or loosely.
+
+```ts
+const angle = armAngle + radius * winding;
+```

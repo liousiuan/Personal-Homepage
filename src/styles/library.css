@@ -1,0 +1,32 @@
+.library-header, .library-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1320px; margin-inline: auto; padding: 24px clamp(18px, 5vw, 70px); }
+.library-header { border-bottom: 1px solid var(--line); }
+.library-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+.library-footer a { text-underline-offset: .25em; }
+.library-main { max-width: 1000px; min-height: 70vh; margin-inline: auto; padding: clamp(48px, 8vw, 110px) clamp(22px, 6vw, 75px); }
+.library-intro { margin-bottom: 35px; }
+.library-intro h1 { font: 400 clamp(2.65rem, 7vw, 5.5rem)/1 var(--display); letter-spacing: -.065em; margin: 12px 0 18px; }
+.library-intro p:not(.eyebrow), .empty-note { color: var(--muted); font-size: 1.06rem; line-height: 1.65; }
+.library-intro p { max-width: 44rem; }
+.article-meta { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font: .82rem var(--mono); }
+.article-meta > * { border: 1px solid var(--line); padding: 5px 8px; }
+.directory, .entry-list { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+.directory li, .entry-list li { border-bottom: 1px solid var(--line); }
+.directory a, .entry-list a { text-decoration: none; display: grid; gap: 12px; align-items: center; padding: 16px 10px; }
+.directory a { grid-template-columns: 25px minmax(110px, .7fr) minmax(0, 1.5fr); }
+.directory a:hover, .entry-list a:hover { background: rgb(188 183 255 / .06); }
+.directory strong, .entry-list strong { font: 500 1.23rem var(--display); }
+.directory small { display: block; color: var(--quiet); font: .75rem var(--mono); margin-top: 3px; }
+.directory-description, .entry-list span { color: var(--muted); }
+.directory-orb { width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 30% 26%, var(--orb), #101321); }
+.entry-list small { font: .75rem var(--mono); color: var(--accent); }
+.prose { font-size: 1.04rem; line-height: 1.75; max-width: 68ch; color: #d3d4e1; }
+.prose a { color: var(--accent); text-underline-offset: .25em; }
+.prose pre { padding: 16px 20px; overflow: auto; border: 1px solid var(--line); border-radius: 7px; }
+.prose :is(code, pre) { font-family: var(--mono); }
+.prose img, .article-image { max-width: 100%; height: auto; border-radius: 8px; }
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; }
+.breadcrumb { text-underline-offset: .25em; }
+@media (max-width: 480px) {
+  .directory a { grid-template-columns: 20px 1fr; }
+  .directory-description { grid-column: 2; font-size: .94rem; }
+}

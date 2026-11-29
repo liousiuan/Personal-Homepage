@@ -1,0 +1,102 @@
+media:
+  input: public/media
+  output: /media
+
+content:
+  - name: galaxy_homepage
+    label: Galaxy homepage
+    type: file
+    path: src/content/site.json
+    format: json
+    fields:
+      - name: headlineLead
+        label: Headline, first line
+        type: string
+        required: true
+      - name: headlineAccent
+        label: Headline, second line
+        type: string
+        required: true
+      - name: description
+        type: text
+        required: true
+
+  - name: sections
+    label: Planet sections
+    type: collection
+    path: src/content/sections
+    subfolders: false
+    format: yaml-frontmatter
+    operations:
+      create: false
+      rename: false
+      delete: false
+    view:
+      primary: title
+      fields: [title, summary]
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: summary
+        type: text
+        required: true
+      - name: empty
+        label: Text when the section has no entries
+        type: text
+        required: true
+      - name: body
+        type: code
+        options: { format: markdown }
+
+  - name: entries
+    label: Articles and entries
+    type: collection
+    path: src/content/entries
+    subfolders: false
+    format: yaml-frontmatter
+    filename:
+      template: "{primary}.md"
+      field: create
+    view:
+      primary: title
+      fields: [title, section, draft, date]
+      sort: date
+      order: desc
+      search: [title, category, tags]
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: description
+        type: text
+        required: true
+      - name: section
+        type: select
+        required: true
+        options:
+          values: [home, research, projects, blog, knowledge, resources, lab, moments, about]
+      - name: draft
+        type: boolean
+        default: true
+      - name: date
+        type: date
+      - name: category
+        type: string
+      - name: tags
+        type: string
+        list: true
+      - name: image
+        type: image
+      - name: imageAlt
+        label: Image alternative text
+        description: Required when a cover image is provided.
+        type: string
+      - name: link
+        label: External resource URL
+        type: string
+        pattern: "^https?://"
+      - name: body
+        label: Markdown / MDX
+        type: code
+        options: { format: mdx }

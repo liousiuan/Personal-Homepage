@@ -1,0 +1,24 @@
+---
+import Library from '../../layouts/Library.astro';
+import { getLibrary } from '../../content/library';
+
+const library = await getLibrary();
+---
+<Library title="Content index">
+  <div class="library-intro">
+    <p class="eyebrow">Cosmic Portfolio</p>
+    <h1>Content index</h1>
+    <p>Browse the nine sections of the solar system.</p>
+  </div>
+  <ul class="directory">
+    {library.map(({ planet, section }) => (
+      <li>
+        <a href={`/${planet.section}/`}>
+          <span class="directory-orb" style={`--orb: ${planet.color}`}></span>
+          <span><strong>{section.data.title}</strong><small>{planet.name}</small></span>
+          <span class="directory-description">{section.data.summary}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Library>
