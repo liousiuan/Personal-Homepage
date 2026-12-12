@@ -1,3 +1,4 @@
+import { sitePath } from '../config/paths';
 import type { Planet } from '../config/planets';
 import type { SectionPreview } from '../content/library';
 import { useExperience } from '../core/experienceStore';
@@ -24,7 +25,7 @@ export default function ContentPanel({ planet, section }: { planet: Planet; sect
               {section.entries.map((entry) => <li key={entry.href}><a href={entry.href}>{entry.title}{entry.category && <small>{entry.category}</small>}</a></li>)}
             </ul>
           ) : <p className="panel-note">{section.empty}</p>}
-          <a className="button button--quiet panel-link" href={`/${planet.section}/`}>View {section.title}</a>
+          <a className="button button--quiet panel-link" href={sitePath(`/${planet.section}/`)}>View {section.title}</a>
         </div>
       </div>
     </aside>

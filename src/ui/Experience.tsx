@@ -1,3 +1,4 @@
+import { sitePath } from '../config/paths';
 import { Component, lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { planets, texturePath } from '../config/planets';
 import type { SectionPreview } from '../content/library';
@@ -69,7 +70,7 @@ export default function Experience({ sections }: { sections: SectionPreview[] })
       <div className="scene-input" ref={surface} data-testid="scene-input" aria-hidden="true" />
 
       <header className="experience-header">
-        <a className="brand" href="/" aria-label="Cosmic Portfolio, galaxy" onClick={(event) => {
+        <a className="brand" href={sitePath('/')} aria-label="Cosmic Portfolio, galaxy" onClick={(event) => {
           if (!solar || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
           navigate('galaxy');
@@ -80,7 +81,7 @@ export default function Experience({ sections }: { sections: SectionPreview[] })
           <button type="button" aria-pressed={!solar} onClick={() => navigate('galaxy')}>Galaxy</button>
           <button type="button" aria-pressed={solar} onFocus={warmSolar} onPointerEnter={warmSolar} onClick={() => navigate('solar')}>Solar system</button>
         </div>
-        <a className="header-link experience-index" href="/index/"><Icon name="grid" size={16} /> <span>Content index</span></a>
+        <a className="header-link experience-index" href={sitePath('/index/')}><Icon name="grid" size={16} /> <span>Content index</span></a>
       </header>
 
       {solar ? (
@@ -113,7 +114,7 @@ export default function Experience({ sections }: { sections: SectionPreview[] })
         {!solar && <GalaxyZoom />}
         {solar && <p className="footer-planet">{planet.name} <span>/</span> {String(planets.indexOf(planet) + 1).padStart(2, '0')} of {String(planets.length).padStart(2, '0')}</p>}
         <div className="footer-settings">
-          <a href="/credits/" className="credits">Credits</a>
+          <a href={sitePath('/credits/')} className="credits">Credits</a>
           <button className="icon-button motion-toggle" type="button" title="Reduce motion" aria-label="Reduce motion" aria-pressed={reduced} onClick={toggleMotionPreference}><Icon name="motion" size={18} /></button>
         </div>
       </footer>

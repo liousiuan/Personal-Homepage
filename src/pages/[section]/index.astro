@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../config/paths';
 import 'katex/dist/katex.min.css';
 import { render } from 'astro:content';
 import Library from '../../layouts/Library.astro';
@@ -16,7 +17,7 @@ const { Content } = await render(section);
     <p class="eyebrow">{planet.name} / {planet.kind}</p>
     <h1>{section.data.title}</h1>
     <p>{section.data.summary}</p>
-    <a class="text-link" href={`/?planet=${planet.id}`}>View {planet.name} in the solar system</a>
+    <a class="text-link" href={sitePath(`/?planet=${planet.id}`)}>View {planet.name} in the solar system</a>
   </div>
   <div class="prose"><Content /></div>
   {entries.length ? (

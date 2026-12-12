@@ -1,7 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
 const directUrl = process.env.COSMIC_TEST_URL;
-const baseURL = directUrl || 'http://127.0.0.1:4322';
+const basePath = (process.env.GITHUB_PAGES_BASE || '').replace(/\/$/, '');
+const baseURL = directUrl || `http://127.0.0.1:4322${basePath}/`;
 
 export default defineConfig({
   testDir: './tests',

@@ -29,7 +29,7 @@ async function planetSurfaceContrast(page: Page) {
 
 test('galaxy stays open until the zoom limit and supports reverse zoom', async ({ page }, testInfo) => {
   const errors = captureGraphicsErrors(page);
-  await page.goto('/');
+  await page.goto('./');
   const experience = page.locator('main');
   await expect(experience).toHaveAttribute('data-graphics', 'ready');
   await expect(page.getByRole('heading', { name: 'A universe of my own.' })).toBeVisible();
@@ -89,7 +89,7 @@ async function renderedDifference(page: Page, before: Buffer, after: Buffer) {
 test('mouse drag changes the rendered galaxy viewpoint and rotates the selected planet', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = captureGraphicsErrors(page);
-  await page.goto('/');
+  await page.goto('./');
   const experience = page.locator('main');
   const surface = page.getByTestId('scene-input');
   await expect(experience).toHaveAttribute('data-graphics', 'ready');
@@ -109,7 +109,7 @@ test('mouse drag changes the rendered galaxy viewpoint and rotates the selected 
   await page.mouse.up({ button: 'right' });
   await expect(surface).not.toHaveAttribute('data-dragging');
 
-  await page.goto('/?planet=earth');
+  await page.goto('./?planet=earth');
   await expect(experience).toHaveAttribute('data-graphics', 'ready');
   await expect.poll(() => planetSurfaceContrast(page)).toBeGreaterThan(60);
   const planetClip = { x: 555, y: 255, width: 330, height: 310 };
@@ -128,14 +128,14 @@ test('mouse drag changes the rendered galaxy viewpoint and rotates the selected 
 
 test('dial supports click, wheel, drag, keyboard and independent content links', async ({ page }, testInfo) => {
   const errors = captureGraphicsErrors(page);
-  await page.goto('/?planet=earth');
+  await page.goto('./?planet=earth');
   await expect(page.locator('main')).toHaveAttribute('data-graphics', 'ready');
   const dial = page.getByRole('group', { name: 'Planet navigation' });
   const panel = page.getByRole('complementary', { name: 'Site content' });
   const earth = dial.getByRole('button', { name: 'Earth · Blog' });
   await expect(earth).toHaveAttribute('aria-pressed', 'true');
   await expect(panel.getByRole('heading', { name: 'Blog' })).toBeVisible();
-  await expect.poll(() => page.evaluate(() => performance.getEntriesByName(location.origin + '/textures/earth_daymap.jpg').length)).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => performance.getEntriesByName(new URL('textures/earth_daymap.jpg', location.href).href).length)).toBeGreaterThan(0);
   await expect.poll(() => planetSurfaceContrast(page)).toBeGreaterThan(60);
   if (process.env.COSMIC_SCREENSHOTS) {
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.space-viewport')!).opacity === '1');
@@ -177,7 +177,7 @@ test('mobile touch changes scenes and drags the dial with OS reduced motion', as
   const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   const page = await context.newPage();
   const errors = captureGraphicsErrors(page);
-  await page.goto('/');
+  await page.goto('./');
   const experience = page.locator('main');
   await expect(experience).toHaveAttribute('data-reduced', 'true');
   await expect(experience).toHaveAttribute('data-graphics', 'ready');
@@ -216,7 +216,7 @@ test('mobile touch changes scenes and drags the dial with OS reduced motion', as
 test('all planets have their mapped section and a valid surface asset', async ({ page, request }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = captureGraphicsErrors(page);
-  await page.goto('/?planet=sun');
+  await page.goto('./?planet=sun');
   await expect(page.locator('main')).toHaveAttribute('data-graphics', 'ready');
   const dial = page.getByRole('group', { name: 'Planet navigation' });
   const panel = page.getByRole('complementary', { name: 'Site content' });
@@ -232,7 +232,7 @@ test('all planets have their mapped section and a valid surface asset', async ({
     if (index) await page.keyboard.press('ArrowDown');
     await expect(dial.getByRole('button', { name: `${planet} · ${section}` })).toHaveAttribute('aria-pressed', 'true');
     await expect(panel.getByRole('heading', { name: section, exact: true })).toBeVisible();
-    const response = await request.get(`/textures/${map}.jpg`);
+    const response = await request.get(`./textures/${map}.jpg`);
     expect(response.ok()).toBe(true);
     expect(response.headers()['content-type']).toContain('image/jpeg');
   }
@@ -247,7 +247,7 @@ test('the WebGL fallback keeps navigation and motion settings usable', async ({ 
       return Reflect.apply(getContext, this, [kind, ...options]);
     } as typeof getContext;
   });
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByRole('status')).toHaveText('WebGL unavailable · 2D view');
   await expect(page.locator('canvas')).toHaveCount(0);
   await page.getByRole('button', { name: 'Reduce motion' }).click();
@@ -262,7 +262,7 @@ test('the WebGL fallback keeps navigation and motion settings usable', async ({ 
 test('no-script index and MDX details work, and drafts are excluded', async ({ browser, baseURL, request }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('link', { name: 'Browse content', exact: true }).click();
   await expect(page.locator('.directory li')).toHaveCount(9);
   await page.locator('.directory').getByRole('link', { name: /Lab/ }).click();
@@ -270,6 +270,6 @@ test('no-script index and MDX details work, and drafts are excluded', async ({ b
   await expect(page.getByRole('heading', { name: 'Rendering the galaxy' })).toBeVisible();
   await expect(page.locator('.katex')).toHaveCount(1);
   await expect(page.locator('pre')).toContainText('radius * winding');
-  expect((await request.get('/lab/editor-draft/')).status()).toBe(404);
+  expect((await request.get('./lab/editor-draft/')).status()).toBe(404);
   await context.close();
 });

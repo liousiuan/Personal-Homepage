@@ -1,3 +1,4 @@
+import { sitePath } from './paths';
 export const planets = [
   { id: 'sun', name: 'Sun', section: 'home', label: 'Home', kind: 'G-type star', color: '#f0a963', map: 'sun', tilt: 7, spin: 0.045, size: 1.12, air: '#ff9749', atmosphere: 0.68, caption: 'The star at the heart of our solar system.' },
   { id: 'mercury', name: 'Mercury', section: 'research', label: 'Research', kind: 'Terrestrial planet', color: '#a9a29d', map: 'mercury', tilt: 0, spin: 0.022, size: 0.84, air: '#a59eab', atmosphere: 0, caption: 'The innermost planet, marked by impact craters.' },
@@ -12,4 +13,4 @@ export const planets = [
 
 export type Planet = (typeof planets)[number];
 export type Section = Planet['section'];
-export const texturePath = (name: string) => `/textures/${name}.jpg`;
+export const texturePath = (name: string) => sitePath(`/textures/${name}.jpg`);

@@ -1,6 +1,24 @@
-# Cosmic Portfolio
+# Personal Homepage · Cosmic Portfolio
 
-以银河和太阳系为入口的个人网站。主体是实时 WebGL 场景，九个栏目各自也有 Astro 静态页面。此工作区从空目录起步，版本号设为 `0.2.0`。首页和栏目文案可直接替换。
+这是一个可以从银河飞入太阳系的个人网站。首页用 WebGL 实时绘制银河，太阳系里的九个天体各自对应一个内容栏目。访客也可以通过内容索引直接阅读静态页面。
+
+[网站首页](https://liousiuan.github.io/Personal-Homepage/) · [内容索引](https://liousiuan.github.io/Personal-Homepage/index/)
+
+## 网站导览
+
+| 天体 | 栏目 |
+| --- | --- |
+| 太阳 | Home · 个人介绍 |
+| 水星 | Research · 科研成果 |
+| 金星 | Projects · 项目展厅 |
+| 地球 | Blog · 技术博客 |
+| 火星 | Knowledge · 知识笔记 |
+| 木星 | Resources · 资源收藏 |
+| 土星 | Lab · 实验与原型 |
+| 天王星 | Moments · 个人动态 |
+| 海王星 | About · 个人履历 |
+
+项目采用 Astro、React、TypeScript、Three.js、React Three Fiber 和 GLSL。Astro 生成栏目与文章页面，React 管理界面，GSAP 负责镜头运镜和导航动画。站点可部署到 GitHub Pages。
 
 ## 本地运行
 
@@ -66,13 +84,12 @@ Playwright 默认启动静态产物的预览服务器。环境变量 `COSMIC_BRO
 
 用例覆盖银河绘制、右键输入、双向场景过渡、九个天体导航、可见的地球表面贴图、面板收起、触屏缩放与拖动、减少动态效果、WebGL 降级和无 JavaScript 内容阅读。GitHub Actions 在推送与拉取请求中运行类型检查、静态构建与浏览器测试。
 
-## Cloudflare Pages 部署
+## GitHub Pages 部署
 
-1. 将源码与锁文件推送至你的 GitHub 仓库。把需要审核的内容改动先放到预览分支。
-2. 在 Cloudflare Pages 中连接该仓库并选择生产分支（通常为 `main`）。
-3. 设置构建命令为 `pnpm build`、产物目录为 `dist`、根目录为仓库根目录。构建环境使用 Node.js 24 与 `package.json` 指定的 pnpm 版本。
-4. 验证部署后的 `/`、`/index/`、`/lab/field-notes/` 和 `/textures/earth_daymap.jpg`，并在手机上检查触屏导航。
+在仓库的 **Settings → Pages → Build and deployment** 中，将 **Source** 设为 **GitHub Actions**。`main` 分支收到推送后，[部署工作流](.github/workflows/pages.yml) 会构建 `dist/` 并发布。也可以在 **Actions → Deploy GitHub Pages** 手动运行。
 
-任何能托管 `dist/` 的静态平台也可以运行本站。普通栏目、详情与纹理无需后端。素材来源与许可证见站内 [Visual credits](/credits/)。
+构建会读取 GitHub Pages 提供的网站地址和基础路径，适配 `/Personal-Homepage/`。本地开发及默认静态构建使用根路径。Pages CMS 保存到 `main` 的内容提交也会触发部署。
 
-[Cloudflare Pages Astro 指南](https://developers.cloudflare.com/pages/framework-guides/deploy-an-astro-site/) · [Pages CMS 快速开始](https://pagescms.org/docs/quick-start/) · [Solar System Scope 素材](https://www.solarsystemscope.com/textures/)
+素材来源与许可证见 [Visual credits](https://liousiuan.github.io/Personal-Homepage/credits/)。
+
+[GitHub Pages Astro 指南](https://docs.astro.build/en/guides/deploy/github/) · [Pages CMS 快速开始](https://pagescms.org/docs/quick-start/) · [Solar System Scope 素材](https://www.solarsystemscope.com/textures/)

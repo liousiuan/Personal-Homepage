@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../config/paths';
 import Base from '../layouts/Base.astro';
 import Experience from '../ui/Experience';
 import { getSectionPreviews } from '../content/library';
@@ -12,6 +13,6 @@ const sections = await getSectionPreviews();
     <style is:inline>
       .scene-tabs, .zoom-control, .motion-toggle, .input-hints, .button--main { display: none; }
     </style>
-    <div class="noscript">The interactive scene needs JavaScript. <a href="/index/">Browse the content index</a>.</div>
+    <div class="noscript">The interactive scene needs JavaScript. <a href={sitePath('/index/')}>Browse the content index</a>.</div>
   </noscript>
 </Base>

@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../config/paths';
 import Library from '../../layouts/Library.astro';
 import { getLibrary } from '../../content/library';
 
@@ -13,7 +14,7 @@ const library = await getLibrary();
   <ul class="directory">
     {library.map(({ planet, section }) => (
       <li>
-        <a href={`/${planet.section}/`}>
+        <a href={sitePath(`/${planet.section}/`)}>
           <span class="directory-orb" style={`--orb: ${planet.color}`}></span>
           <span><strong>{section.data.title}</strong><small>{planet.name}</small></span>
           <span class="directory-description">{section.data.summary}</span>

@@ -1,3 +1,4 @@
+import { sitePath } from '../config/paths';
 import { site } from '../config/site';
 import { useExperience } from '../core/experienceStore';
 import Icon from './Icon';
@@ -11,7 +12,7 @@ export function GalaxyHero({ warm }: { warm: () => void }) {
         <h1>{site.headline[0]}<br /><em>{site.headline[1]}</em></h1>
         <p className="hero-description">{site.description}</p>
         <div className="hero-actions">
-          <a className="button button--main" href="/?planet=sun" onFocus={warm} onPointerEnter={warm}
+          <a className="button button--main" href={sitePath('/?planet=sun')} onFocus={warm} onPointerEnter={warm}
             onClick={(event) => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
@@ -19,7 +20,7 @@ export function GalaxyHero({ warm }: { warm: () => void }) {
             }}>
             <Icon name="orbit" size={20} /> Enter solar system
           </a>
-          <a className="button button--quiet" href="/index/">Browse content</a>
+          <a className="button button--quiet" href={sitePath('/index/')}>Browse content</a>
         </div>
       </div>
       <div className="galaxy-caption" aria-hidden="true">

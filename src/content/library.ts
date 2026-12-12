@@ -1,3 +1,4 @@
+import { sitePath } from '../config/paths';
 import { getCollection } from 'astro:content';
 import { planets, type Section } from '../config/planets';
 
@@ -13,7 +14,7 @@ export function publishedEntries() {
   return getCollection('entries', ({ data }) => !data.draft);
 }
 
-export const entryPath = (section: Section, id: string) => `/${section}/${id}/`;
+export const entryPath = (section: Section, id: string) => sitePath(`/${section}/${id}/`);
 
 export async function getLibrary() {
   const [sections, entries] = await Promise.all([getCollection('sections'), publishedEntries()]);
