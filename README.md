@@ -4,6 +4,8 @@
 
 [网站首页](https://liousiuan.github.io/Personal-Homepage/) · [内容索引](https://liousiuan.github.io/Personal-Homepage/index/)
 
+![Cosmic Portfolio 首页，左侧是个人介绍，右侧是实时绘制的银河](docs/homepage.png)
+
 ## 网站导览
 
 | 天体 | 栏目 |
@@ -35,7 +37,7 @@ pnpm dev
 
 | 场景 | 桌面 | 触屏 |
 | --- | --- | --- |
-| 银河 | 滚轮缩放至上限后进入太阳系。按住右键横向或纵向拖动可移动视角。也可以使用底部滑杆、加减按钮或进入太阳系链接。 | 双指缩放，或者上下滑动。横向拖动可转动视角。 |
+| 银河 | 滚轮以指数曲线推进，镜头抵达银心附近的入口后进入太阳系。左键拖动银河本体，右键拖动环绕相机。也可以通过滑杆、加减按钮缩放，或点击 **Enter solar system** 直接进入。 | 双指缩放，或者上下滑动。横向拖动可转动视角。 |
 | 太阳系 | 在场景中按住左键拖动可旋转当前天体。行星导航支持点击、拖动或滚动。聚焦行星按钮后，方向键逐项切换，Home 和 End 跳至两端。 | 横向拖动导航或点选行星。 |
 | 返回 | 在场景上向外滚动，或使用「Back to galaxy」。 | 在场景空白处下滑或捏合，或点按返回按钮。 |
 
@@ -82,7 +84,7 @@ pnpm test
 
 Playwright 默认启动静态产物的预览服务器。环境变量 `COSMIC_BROWSER` 可指定本地 Chromium 或 Edge 可执行文件。设置 `COSMIC_SCREENSHOTS=1` 会将检查截图写入 `test-results/`。使用 `COSMIC_TEST_URL` 可改为测试已经运行的站点。
 
-用例覆盖银河绘制、右键输入、双向场景过渡、九个天体导航、可见的地球表面贴图、面板收起、触屏缩放与拖动、减少动态效果、WebGL 降级和无 JavaScript 内容阅读。GitHub Actions 在推送与拉取请求中运行类型检查、静态构建与浏览器测试。
+用例覆盖银河绘制、左右键旋转、缩放阈值、场景切换滞回、九个天体导航、地球贴图、面板收起、触屏操作、减少动态效果、WebGL 降级和无 JavaScript 内容阅读。GitHub Actions 在推送与拉取请求中运行类型检查、静态构建与浏览器测试。
 
 ## GitHub Pages 部署
 
@@ -90,6 +92,10 @@ Playwright 默认启动静态产物的预览服务器。环境变量 `COSMIC_BRO
 
 构建会读取 GitHub Pages 提供的网站地址和基础路径，适配 `/Personal-Homepage/`。本地开发及默认静态构建使用根路径。Pages CMS 保存到 `main` 的内容提交也会触发部署。
 
-素材来源与许可证见 [Visual credits](https://liousiuan.github.io/Personal-Homepage/credits/)。
+## 致谢
 
-[GitHub Pages Astro 指南](https://docs.astro.build/en/guides/deploy/github/) · [Pages CMS 快速开始](https://pagescms.org/docs/quick-start/) · [Solar System Scope 素材](https://www.solarsystemscope.com/textures/)
+向 **techinz 的 Galaxy Portfolio** 致敬。它从银河一路缩放到个人空间的叙事方式，以及按需加载场景和预编译着色器的思路，启发了本项目。 [参考项目](https://github.com/techinz/galaxy-portfolio) · [原作者网站](https://www.techinz.dev/)
+
+行星与太阳贴图来自 Solar System Scope / INOVE，采用 CC BY 4.0 许可。 [站内素材与许可](https://liousiuan.github.io/Personal-Homepage/credits/) · [贴图来源](https://www.solarsystemscope.com/textures/)
+
+[GitHub Pages Astro 指南](https://docs.astro.build/en/guides/deploy/github/) · [Pages CMS 快速开始](https://pagescms.org/docs/quick-start/)

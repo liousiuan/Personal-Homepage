@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { galaxyDollyDistance, galaxyZoom } from '../src/config/galaxyZoom';
+import { stepGalaxyInertia } from '../src/core/galaxyMotion';
 
 function captureGraphicsErrors(page: Page) {
   const errors: string[] = [];
@@ -27,12 +29,29 @@ async function planetSurfaceContrast(page: Page) {
   }, screenshot);
 }
 
-test('galaxy stays open until the zoom limit and supports reverse zoom', async ({ page }, testInfo) => {
+test('galaxy dolly preserves the opening view and enters at the selected depth', () => {
+  for (const startDistance of [19.4, 31.8]) {
+    expect(galaxyDollyDistance(startDistance, 0)).toBe(startDistance);
+    const finish = galaxyDollyDistance(startDistance, 1);
+    expect(finish).toBeCloseTo(galaxyZoom.solarEntryDistance, 12);
+    expect(finish).toBeCloseTo(3.65, 12);
+    const quarter = galaxyDollyDistance(startDistance, .25);
+    const halfway = galaxyDollyDistance(startDistance, .50);
+    expect(startDistance / quarter).toBeCloseTo(quarter / halfway, 12);
+    expect(galaxyDollyDistance(startDistance, galaxyZoom.returnProgress)).toBeGreaterThan(finish * 3);
+  }
+  const previousProgress = Math.log(3.65 / 19.4) / Math.log(1.225 / 19.4);
+  expect(previousProgress).toBeCloseTo(.60, 2);
+});
+
+test('deeper wheel zoom waits for entry and reverse scrolling has a separate threshold', async ({ page }, testInfo) => {
   const errors = captureGraphicsErrors(page);
   await page.goto('./');
   const experience = page.locator('main');
   await expect(experience).toHaveAttribute('data-graphics', 'ready');
   await expect(page.getByRole('heading', { name: 'A universe of my own.' })).toBeVisible();
+  await expect(page.getByText('Right-drag to orbit', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute('href', 'https://github.com/liousiuan/Personal-Homepage');
   await expect(page.locator('canvas')).toHaveCount(1);
   if (process.env.COSMIC_SCREENSHOTS) {
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.space-viewport')!).opacity === '1');
@@ -41,27 +60,80 @@ test('galaxy stays open until the zoom limit and supports reverse zoom', async (
   const zoom = page.getByRole('slider', { name: 'Zoom' });
   await expect(zoom).toHaveValue('0');
   await page.mouse.move(1080, 400);
-  await page.mouse.wheel(0, 140);
-  await expect(zoom).toHaveValue('14');
-  await page.mouse.wheel(0, 520);
-  await page.mouse.wheel(0, 440);
-  await expect(zoom).toHaveValue('62');
+  for (let turn = 1; turn <= 8; turn++) {
+    await page.mouse.wheel(0, 150);
+    await expect(zoom).toHaveValue(String(12 * turn));
+  }
+  await expect(experience).toHaveAttribute('data-scene', 'galaxy');
   await expect(experience).not.toHaveAttribute('data-transition');
-  await page.mouse.wheel(0, 200);
-  await page.mouse.wheel(0, 170);
+  await page.mouse.wheel(0, 38);
   await expect(zoom).toHaveValue('99');
   await expect(experience).toHaveAttribute('data-scene', 'galaxy');
   await expect(experience).not.toHaveAttribute('data-transition');
-  await page.mouse.wheel(0, 20);
+  await page.mouse.wheel(0, 12);
+  await expect(zoom).toHaveValue('100');
+  await expect(experience).not.toHaveAttribute('data-transition');
+
+  // Back away before the smoothed camera reaches the portal.
+  await page.mouse.wheel(0, -38);
+  await expect(zoom).toHaveValue('97');
+  await expect(experience).toHaveAttribute('data-scene', 'galaxy');
+  await page.mouse.wheel(0, 38);
   await expect(experience).toHaveAttribute('data-transition', 'solar');
+  await page.mouse.wheel(0, -720);
   await expect(experience).toHaveAttribute('data-scene', 'solar');
   await expect(experience).not.toHaveAttribute('data-transition');
   await page.mouse.move(700, 430);
-  await page.mouse.wheel(0, -270);
+  await page.mouse.wheel(0, -85);
+  await expect(experience).not.toHaveAttribute('data-transition');
+  await page.mouse.wheel(0, 100);
+  await page.mouse.wheel(0, -85);
+  await expect(experience).not.toHaveAttribute('data-transition');
+  await page.mouse.wheel(0, -85);
   await expect(experience).toHaveAttribute('data-scene', 'galaxy');
   await expect(experience).not.toHaveAttribute('data-transition');
-  await expect(zoom).toHaveValue('46');
+  await expect(zoom).toHaveValue('16');
+  await page.getByRole('link', { name: 'Enter solar system' }).click();
+  await expect(experience).toHaveAttribute('data-scene', 'solar');
+  await expect(experience).not.toHaveAttribute('data-transition');
   expect(errors).toEqual([]);
+});
+
+test('wheel momentum cannot reverse an immediate scene change', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  const experience = page.locator('main');
+  const zoom = page.getByRole('slider', { name: 'Zoom' });
+  async function carryWheelInto(scene: 'solar' | 'galaxy', deltaY: number) {
+    await experience.evaluate((main, input) => {
+      const surface = main.querySelector('[data-testid="scene-input"]');
+      if (!surface) throw new Error('Missing scene input surface.');
+      // Dispatch the tail of the gesture at the handoff, without a round trip to the runner.
+      const observer = new MutationObserver(() => {
+        if (main.getAttribute('data-scene') !== input.scene) return;
+        observer.disconnect();
+        surface.dispatchEvent(new WheelEvent('wheel', { deltaY: input.deltaY, cancelable: true }));
+      });
+      observer.observe(main, { attributes: true, attributeFilter: ['data-scene'] });
+    }, { scene, deltaY });
+  }
+
+  await expect(experience).toHaveAttribute('data-graphics', 'ready');
+  await carryWheelInto('solar', -750);
+  await page.mouse.move(1050, 430);
+  for (let turn = 0; turn < 6; turn++) await page.mouse.wheel(0, 400);
+  await expect(experience).toHaveAttribute('data-scene', 'solar');
+  await page.mouse.move(700, 430);
+  await page.waitForTimeout(galaxyZoom.wheelIdleMs + 40);
+  await expect(experience).toHaveAttribute('data-scene', 'solar');
+
+  await carryWheelInto('galaxy', 480);
+  await page.mouse.wheel(0, -270);
+  await expect(experience).toHaveAttribute('data-scene', 'galaxy');
+  await expect(zoom).toHaveValue('16');
+  await page.waitForTimeout(galaxyZoom.wheelIdleMs + 40);
+  await page.mouse.wheel(0, 240);
+  await expect(zoom).toHaveValue('34');
 });
 
 async function renderedDifference(page: Page, before: Buffer, after: Buffer) {
@@ -126,6 +198,53 @@ test('mouse drag changes the rendered galaxy viewpoint and rotates the selected 
   expect(errors).toEqual([]);
 });
 
+test('the left button rotates the galaxy through the scene surface', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = captureGraphicsErrors(page);
+  await page.goto('./');
+  await expect(page.locator('main')).toHaveAttribute('data-graphics', 'ready');
+  const surface = page.getByTestId('scene-input');
+  const clip = { x: 670, y: 213, width: 620, height: 440 };
+  const before = await page.screenshot({ clip });
+
+  await page.mouse.move(1080, 410);
+  await page.mouse.down();
+  await page.mouse.move(900, 495, { steps: 6 });
+  await expect(surface).toHaveAttribute('data-dragging', 'true');
+  const after = await page.screenshot({ clip });
+  expect(await renderedDifference(page, before, after)).toBeGreaterThan(3);
+  await page.mouse.up();
+  await expect(surface).not.toHaveAttribute('data-dragging');
+
+  await page.getByRole('button', { name: 'Zoom in' }).hover();
+  await page.mouse.down();
+  await expect(surface).not.toHaveAttribute('data-dragging');
+  await page.mouse.up();
+  await expect(page.getByRole('slider', { name: 'Zoom' })).toHaveValue('14');
+  expect(errors).toEqual([]);
+});
+
+test('galaxy release inertia decays in the drag direction independent of refresh rate', () => {
+  function integrate(fps: number, initialVelocity: number) {
+    let velocity = initialVelocity;
+    let angle = 0;
+    for (let frame = 0; frame < fps; frame++) {
+      const step = stepGalaxyInertia(velocity, 1 / fps);
+      velocity = step.velocity;
+      angle += step.angle;
+    }
+    return { angle, velocity };
+  }
+
+  const slow = integrate(30, .52);
+  const fast = integrate(120, .52);
+  expect(slow.angle).toBeGreaterThan(.1);
+  expect(slow.velocity).toBeGreaterThan(0);
+  expect(slow.velocity).toBeLessThan(.03);
+  expect(fast.angle).toBeCloseTo(slow.angle, 10);
+  expect(integrate(60, -.52).angle).toBeCloseTo(-slow.angle, 10);
+});
+
 test('dial supports click, wheel, drag, keyboard and independent content links', async ({ page }, testInfo) => {
   const errors = captureGraphicsErrors(page);
   await page.goto('./?planet=earth');
@@ -181,6 +300,9 @@ test('mobile touch changes scenes and drags the dial with OS reduced motion', as
   const experience = page.locator('main');
   await expect(experience).toHaveAttribute('data-reduced', 'true');
   await expect(experience).toHaveAttribute('data-graphics', 'ready');
+  const hint = await page.getByText('Pinch or swipe to zoom').boundingBox();
+  const slider = await page.getByRole('slider', { name: 'Zoom' }).boundingBox();
+  expect(hint && slider && hint.x + hint.width <= slider.x).toBe(true);
   if (process.env.COSMIC_SCREENSHOTS) await page.screenshot({ path: testInfo.outputPath('mobile.png') });
   const cdp = await context.newCDPSession(page);
   const touches = (offset: number) => [{ x: 154 - offset, y: 257, id: 1 }, { x: 237 + offset, y: 257, id: 2 }];
@@ -190,11 +312,16 @@ test('mobile touch changes scenes and drags the dial with OS reduced motion', as
   }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect(page.getByRole('slider', { name: 'Zoom' })).not.toHaveValue('0');
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 195, y: 476 }] });
-  for (const y of [436, 390, 340, 283, 227, 181, 151]) {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 195, y }] });
+  async function swipeTowardsCenter() {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 195, y: 476 }] });
+    for (const y of [436, 390, 340, 283, 230]) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 195, y }] });
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await swipeTowardsCenter();
+  await expect(experience).toHaveAttribute('data-scene', 'galaxy');
+  await swipeTowardsCenter();
   await expect(experience).toHaveAttribute('data-scene', 'solar');
   await expect(experience).not.toHaveAttribute('data-transition');
   const dial = page.getByRole('group', { name: 'Planet navigation' });

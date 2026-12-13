@@ -91,8 +91,8 @@
 .zoom-control .icon-button { width: 27px; height: 27px; }
 .zoom-control input { accent-color: #c7c6f8; width: clamp(75px, 9vw, 132px); height: 20px; margin: 0 3px; cursor: ew-resize; }
 .footer-settings { display: flex; justify-content: end; align-items: center; gap: 15px; }
-.credits { text-decoration: none; color: #9da1b8; font-size: .79rem; }
-.credits:hover { color: white; }
+.footer-link { text-decoration: none; color: #9da1b8; font-size: .79rem; }
+.footer-link:hover { color: white; }
 .footer-planet { color: #b8bbd2; font: .77rem var(--mono); white-space: nowrap; }
 .footer-planet span { color: #6d7390; margin-inline: 5px; }
 .graphics-status { position: absolute; z-index: 5; right: var(--edge); top: calc(var(--header) + 17px); color: #c6c7da; background: #141726; padding: 6px 10px; border: 1px solid var(--line); border-radius: 4px; font: .72rem var(--mono); }
@@ -169,14 +169,15 @@
   .hero-actions { margin-top: 20px; gap: 8px; }
   .button { padding-inline: 12px; min-height: 43px; font-size: .85rem; }
   .galaxy-caption { display: none; }
-  .experience-footer { grid-template-columns: 1fr auto; gap: 8px; }
-  .zoom-control { justify-self: end; gap: 5px; grid-row: 1; grid-column: 1; }
+  .experience-footer { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; }
+  .zoom-control { justify-self: end; gap: 5px; grid-row: 1; grid-column: 2; }
   .zoom-control input { width: 54px; }
   .zoom-control label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-  .input-hints { grid-row: 1; grid-column: 1; justify-self: start; }
+  .input-hints { grid-row: 1; grid-column: 1; min-width: 0; }
   .input-hints .pointer-hint { display: none; }
-  .input-hints .touch-hint { display: inline-flex; }
-  .footer-settings { gap: 8px; }
+  .input-hints .touch-hint { display: inline-flex; white-space: normal; }
+  .input-hints .touch-hint svg { flex: none; }
+  .footer-settings { grid-row: 1; grid-column: 3; gap: 8px; }
   .motion-toggle { width: 30px; height: 30px; }
   .footer-planet, .experience-footer .credits { display: none; }
   .graphics-status { top: calc(var(--header) + 9px); font-size: .65rem; }
@@ -207,6 +208,7 @@
   .experience-header .brand > span { font-size: .59rem; }
   .experience-header { gap: 5px; }
   .hero-copy h1 { font-size: 3.24rem; }
+  .zoom-control input { width: 37px; }
 }
 @media (pointer: coarse) and (min-width: 741px) {
   .input-hints .pointer-hint { display: none; }

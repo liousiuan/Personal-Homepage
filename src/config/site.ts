@@ -5,13 +5,12 @@ export const site = {
   headline: [copy.headlineLead, copy.headlineAccent] as const,
   description: copy.description,
   language: 'en',
+  repository: 'https://github.com/liousiuan/Personal-Homepage',
 };
 
 export const galaxyCamera = {
   fieldOfView: 42,
-  entrance: 1,
   distance: 19.4,
-  closeDistance: 4.9,
   inclination: 0.51,
   roll: -0.20,
 };

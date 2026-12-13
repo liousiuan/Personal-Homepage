@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, MathUtils, type Group } from 'three';
 import { useExperience, viewMotion } from '../../core/experienceStore';
+import { galaxyDrag, stepGalaxyInertia } from '../../core/galaxyMotion';
 import type { Quality } from '../../core/quality';
 import { nebulaFragment, nebulaVertex } from '../../shaders/nebula';
 import { galaxyGeometry } from './starGeometry';
@@ -16,9 +17,26 @@ export default function GalaxyStage({ quality, visible }: { quality: Quality; vi
   }), [quality.bloom]);
 
   useFrame((_, delta) => {
-    if (!visible || !group.current || useExperience.getState().reduced) return;
+    if (!visible || !group.current) return;
+    const { rotation } = group.current;
+    const { reduced } = useExperience.getState();
+    rotation.y += galaxyDrag.yawDelta;
+    galaxyDrag.yawDelta = 0;
+    rotation.x = reduced ? galaxyDrag.tilt : MathUtils.damp(rotation.x, galaxyDrag.tilt, 12, delta);
+    if (reduced) {
+      galaxyDrag.velocity = 0;
+      return;
+    }
+
     const step = Math.min(delta, .045);
-    group.current.rotation.y += (.022 + viewMotion.momentum) * step;
+    if (!galaxyDrag.active) {
+      rotation.y += (.022 + viewMotion.momentum) * step;
+      if (galaxyDrag.velocity) {
+        const inertia = stepGalaxyInertia(galaxyDrag.velocity, Math.min(delta, .12));
+        rotation.y += inertia.angle;
+        galaxyDrag.velocity = inertia.velocity;
+      }
+    }
     viewMotion.momentum = MathUtils.damp(viewMotion.momentum, 0, 3.1, step);
   });
 

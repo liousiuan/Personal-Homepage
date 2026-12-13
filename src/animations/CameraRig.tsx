@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import { gsap } from 'gsap';
 import { galaxyCamera } from '../config/site';
+import { galaxyDollyDistance, galaxyZoom } from '../config/galaxyZoom';
 import { useExperience, viewMotion } from '../core/experienceStore';
 
 const origin = new Vector3();
@@ -51,18 +52,24 @@ export default function CameraRig() {
       camera.lookAt(origin);
       return;
     }
-    const zoom = useExperience.getState().zoom;
+    const experience = useExperience.getState();
+    const zoom = experience.zoom;
     state.zoom = reduced ? zoom : MathUtils.damp(state.zoom, zoom, 6.2, step);
+    if (Math.abs(state.zoom - zoom) < galaxyZoom.settleTolerance) state.zoom = zoom;
     state.yaw = reduced ? viewMotion.azimuth : MathUtils.damp(state.yaw, viewMotion.azimuth, 15, step);
     state.pitch = reduced ? viewMotion.inclination : MathUtils.damp(state.pitch, viewMotion.inclination, 15, step);
     const wide = mobile ? Math.max(19.5, 14.7 * size.height / Math.max(1, size.width)) : galaxyCamera.distance;
-    const distance = MathUtils.lerp(wide, galaxyCamera.closeDistance, state.zoom) * (1 - flight * .86);
+    const distance = galaxyDollyDistance(wide, state.zoom) * (1 - flight * .86);
     const angle = galaxyCamera.inclination + state.pitch;
     const heading = .12 + state.yaw;
     const roll = galaxyCamera.roll;
     camera.up.set(Math.sin(roll), Math.cos(roll), 0);
     camera.position.set(distance * Math.cos(angle) * Math.sin(heading), distance * Math.sin(angle), distance * Math.cos(angle) * Math.cos(heading));
     camera.lookAt(origin);
+
+    if (state.zoom === 1 && zoom === 1 && experience.scene === 'galaxy' && !experience.destination) {
+      experience.navigate('solar');
+    }
   }, -2);
 
   return null;

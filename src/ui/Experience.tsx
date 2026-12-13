@@ -1,6 +1,7 @@
 import { sitePath } from '../config/paths';
 import { Component, lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { planets, texturePath } from '../config/planets';
+import { site } from '../config/site';
 import type { SectionPreview } from '../content/library';
 import { useExperience } from '../core/experienceStore';
 import { hasWebGL } from '../core/quality';
@@ -106,7 +107,6 @@ export default function Experience({ sections }: { sections: SectionPreview[] })
           ) : (
             <>
               <span className="pointer-hint"><Icon name="scroll" size={19} /> Scroll to zoom</span>
-              {!fallback && <span className="pointer-hint"><Icon name="drag" size={19} /> Right-drag to orbit</span>}
               <span className="touch-hint"><Icon name="touch" size={19} /> Pinch or swipe to zoom</span>
             </>
           )}
@@ -114,7 +114,8 @@ export default function Experience({ sections }: { sections: SectionPreview[] })
         {!solar && <GalaxyZoom />}
         {solar && <p className="footer-planet">{planet.name} <span>/</span> {String(planets.indexOf(planet) + 1).padStart(2, '0')} of {String(planets.length).padStart(2, '0')}</p>}
         <div className="footer-settings">
-          <a href={sitePath('/credits/')} className="credits">Credits</a>
+          <a href={site.repository} className="footer-link">GitHub</a>
+          <a href={sitePath('/credits/')} className="footer-link credits">Credits</a>
           <button className="icon-button motion-toggle" type="button" title="Reduce motion" aria-label="Reduce motion" aria-pressed={reduced} onClick={toggleMotionPreference}><Icon name="motion" size={18} /></button>
         </div>
       </footer>

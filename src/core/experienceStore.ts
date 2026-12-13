@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { galaxyCamera } from '../config/site';
+import { galaxyZoom } from '../config/galaxyZoom';
 import { planets, type Planet } from '../config/planets';
 
 export type SceneName = 'galaxy' | 'solar';
@@ -34,10 +34,12 @@ export const useExperience = create<ExperienceState>((set, get) => ({
   setGraphics: (graphics) => set({ graphics }),
   setReduced: (reduced) => set({ reduced }),
   setZoom: (value) => {
-    if (get().scene !== 'galaxy' || get().destination) return;
-    const zoom = Math.max(0, Math.min(1, value));
+    const state = get();
+    if (state.scene !== 'galaxy' || state.destination) return;
+    const zoom = value >= 1 - Number.EPSILON ? 1 : Math.max(0, value);
     set({ zoom });
-    if (zoom >= galaxyCamera.entrance - Number.EPSILON) get().navigate('solar');
+    // The 3D camera enters only after it has reached the end of the dolly.
+    if (zoom === 1 && state.graphics !== 'ready') get().navigate('solar');
   },
   setPlanet: (planet) => set({ planet: Math.max(0, Math.min(planets.length - 1, Math.round(planet))) }),
   setPanelOpen: (panelOpen) => set({ panelOpen }),
@@ -45,12 +47,12 @@ export const useExperience = create<ExperienceState>((set, get) => ({
     const current = get();
     if (current.scene === scene || current.destination) return;
     if (immediate || current.reduced || current.graphics !== 'ready') {
-      set({ scene, destination: null, zoom: scene === 'galaxy' ? 0.46 : current.zoom });
+      set({ scene, destination: null, zoom: scene === 'galaxy' ? galaxyZoom.returnProgress : current.zoom });
     } else {
       set({ destination: scene });
     }
   },
-  arrive: (scene) => set({ scene, zoom: scene === 'galaxy' ? 0.46 : get().zoom }),
+  arrive: (scene) => set({ scene, zoom: scene === 'galaxy' ? galaxyZoom.returnProgress : get().zoom }),
   finish: () => set({ destination: null }),
 }));
 

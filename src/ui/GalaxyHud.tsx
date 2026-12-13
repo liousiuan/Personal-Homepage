@@ -34,11 +34,12 @@ export function GalaxyHero({ warm }: { warm: () => void }) {
 export function GalaxyZoom() {
   const zoom = useExperience((state) => state.zoom);
   const setZoom = useExperience((state) => state.setZoom);
+  const percent = zoom === 1 ? 100 : Math.min(99, Math.round(zoom * 100));
   return (
     <div className="zoom-control">
       <label htmlFor="galaxy-zoom">Zoom</label>
       <button type="button" className="icon-button" aria-label="Zoom out" onClick={() => setZoom(zoom - .14)} disabled={zoom <= 0}><Icon name="minus" size={15} /></button>
-      <input id="galaxy-zoom" type="range" min="0" max="100" value={Math.round(zoom * 100)} onChange={(event) => setZoom(event.currentTarget.valueAsNumber / 100)} />
+      <input id="galaxy-zoom" type="range" min="0" max="100" value={percent} onChange={(event) => setZoom(event.currentTarget.valueAsNumber / 100)} />
       <button type="button" className="icon-button" aria-label="Zoom in" onClick={() => setZoom(zoom + .14)}><Icon name="plus" size={15} /></button>
     </div>
   );
